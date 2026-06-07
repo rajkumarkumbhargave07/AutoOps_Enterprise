@@ -1,0 +1,82 @@
+.operations-screen {
+  width: 100%;
+  max-width: 100%;
+  margin: -12px 0 0;
+  padding: 0 16px 0 16px;
+}
+
+.operations-screen h1 {
+  margin-bottom: 16px;
+  font-size: 2rem;
+}
+
+.operations-table {
+  margin-top: 0;
+}
+
+.operations-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+  min-width: 800px;
+}
+
+.operations-table th,
+.operations-table td {
+  padding: 18px 20px;
+  text-align: left;
+}
+
+.operations-table th {
+  background: rgba(255, 255, 255, 0.08);
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.operations-table tbody tr {
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.operations-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.operations-table td {
+  color: #0f172a;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.operations-table td.status-success {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.operations-table td.status-error {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .operations-table th,
+  .operations-table td {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .operations-screen {
+    padding: 0 12px;
+  }
+
+  .operations-table {
+    font-size: 0.92rem;
+  }
+}
