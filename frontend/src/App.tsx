@@ -8,6 +8,8 @@ import WatchPage from './modules/Watch/WatchPage'
 import SettingsPage from './modules/Settings/SettingsPage'
 import DashboardPage from './modules/Dashboards/DashboardPage'
 import AboutPage from './modules/About/AboutPage'
+import PerformActionPage from './components/PerformActionPage'
+import ActionExecutionPage from './components/ActionExecutionPage'
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
         <Route path="/topology" element={<HomePage />} />
         <Route path="/operations" element={<OperationsPage />} />
         <Route path="/operations/action/:actionId" element={<ActionPage />} />
+        <Route path="/perform-action" element={<PerformActionPage />} />
+        <Route path="/action-execution" element={<ActionExecutionPage />} />
         <Route path="/watch" element={<WatchPage />} />
         <Route path="/extensions" element={<ExtentionsPage />} />
         <Route path="/dashboards" element={<DashboardPage />} />

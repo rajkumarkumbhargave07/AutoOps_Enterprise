@@ -20,6 +20,22 @@
 
 .nav-leading {
   justify-self: start;
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.nav-logo {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fb923c 0%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  cursor: default;
+  user-select: none;
 }
 
 .nav-center {
@@ -32,11 +48,10 @@
 
 .nav-main {
   background-color: transparent;  
-  /* background: #2563eb; */
   border: none;
   color: #ffffff;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.2rem;
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
@@ -82,13 +97,25 @@
   padding: 14px 20px;
   border-radius: 18px;
   border: none;
-  background-color:transparent;
+  background-color: transparent;
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
   outline: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+
+.nav-icon {
+  font-size: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .nav-option:hover,
@@ -117,25 +144,82 @@
   min-height: calc(100vh - 88px);
   background: #eff6ff;
   display: flex;
-  align-items: start;
-  justify-content: center;
-  text-align: center;
-  padding: 2rem;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  padding-top: 0;
 }
 
 .topology-body {
   width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 20px 32px;
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px 32px;
   color: #0f172a;
 }
 
 .topology-grid {
   display: grid;
-  grid-template-columns: 30% 70%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  
+  align-items: stretch;
+  height: calc(100vh - 220px);
+}
+
+.topology-panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  color: #0f172a;
+  overflow: hidden;
+  text-align: left;
+  height: calc(100vh - 220px);
+  min-height: auto;
+}
+
+.topology-panel-left {
+  border-right: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.topology-panel-middle {
+  border-left: 1px solid rgba(15, 23, 42, 0.06);
+  border-right: solid rgba(15, 23, 42, 0.06);
+}
+
+.topology-panel-right {
+  border-left: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.topology-panel-parent,
+.topology-panel-current,
+.topology-panel-details {
+  border: none;
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.2);
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.4);
 }
 
 .topology-panel-title {
@@ -167,36 +251,36 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
   background: #f8fafc;
   color: #0f172a;
   cursor: pointer;
-  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  font-size: 0.9rem;
+  transition: all 180ms ease;
+  text-align: left;
 }
 
 .topology-node:hover {
-  transform: translateY(-1px);
-  background: #eff6ff;
-  border-color: rgba(37, 99, 235, 0.18);
+  background: #e0eaff;
+  border-color: rgba(37, 99, 235, 0.3);
+  transform: translateX(2px);
 }
 
 .topology-node-meta {
   display: grid;
-  gap: 4px;
+  gap: 0;
   text-align: left;
+  width: 100%;
 }
 
 .topology-node-meta strong {
-  font-size: 1rem;
-}
-
-.topology-node-meta span {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #0f172a;
+  font-weight: 600;
 }
 
 .expand-icon {
@@ -219,11 +303,579 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100%;
-  border: 2px dashed rgba(15, 23, 42, 0.18);
-  border-radius: 18px;
+  min-height: 200px;
+  border: 2px dashed rgba(15, 23, 42, 0.12);
+  border-radius: 8px;
   color: #64748b;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
+  background: #f8fafc;
+}
+
+.topology-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.topology-refresh-button {
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: white;
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.topology-refresh-button:hover:not(:disabled) {
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.topology-status,
+.topology-error {
+  padding: 16px;
+  border-radius: 18px;
+  margin-bottom: 14px;
+}
+
+.topology-status {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+.topology-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.topology-panel-graph {
+  min-height: 640px;
+}
+
+.topology-panel-details {
+  min-height: 640px;
+}
+
+.panel-subtitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 10px 0 10px;
+  color: #0f172a;
+}
+
+.breadcrumb-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breadcrumb-item {
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #0f172a;
+  transition: all 180ms ease;
+}
+
+.breadcrumb-item:hover {
+  background: #e0eaff;
+  border-color: rgba(37, 99, 235, 0.3);
+  transform: translateX(2px);
+}
+
+.current-entity-area {
+  transition: all 200ms ease;
+}
+
+.current-entity-card {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  margin-bottom: 12px;
+}
+
+.current-entity-name {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: #0f172a;
+}
+
+@media (max-width: 1024px) {
+  .topology-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .topology-panel {
+    height: auto;
+  }
+
+  .topology-panel-left {
+    border-right: none;
+  }
+}
+
+.topology-node:hover {
+  background: #f8fafc;
+}
+
+.node-caption {
+  color: #475569;
+  margin-top: 6px;
+}
+
+.topology-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.topology-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topology-tree-branch {
+  position: relative;
+}
+
+.topology-tree-branch::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 46px;
+  width: 1px;
+  height: calc(100% - 46px);
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.topology-tree-children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.topology-tree-node {
+  position: relative;
+}
+
+.node-pill {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px;
+  background: white;
+  border-radius: 26px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 30px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.node-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+
+.node-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.node-content {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.node-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.node-subtitle {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.node-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(36px, 1fr));
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.topology-tree-node:hover .node-actions,
+.topology-tree-node.selected .node-actions {
+  opacity: 1;
+}
+
+.node-action {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: none;
+  background: #e2e8f0;
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.node-action:hover {
+  background: #c7d2fe;
+  transform: translateY(-1px);
+}
+
+.details-card {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.details-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.action-toggle-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #0f172a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.action-toggle-button:hover,
+.action-toggle-button.active {
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+.action-toggle-icon {
+  font-size: 1.1rem;
+}
+
+.details-action-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+}
+
+.details-action-button {
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  min-height: 48px;
+}
+
+.details-action-button:hover {
+  transform: translateY(-1px);
+}
+
+.details-action-button.primary {
+  background: #2563eb;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.18);
+}
+
+.details-action-button.accent {
+  background: #14b8a6;
+  box-shadow: 0 12px 24px rgba(20, 184, 166, 0.18);
+}
+
+.details-action-button.secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.details-action-button.danger {
+  background: #ef4444;
+}
+
+.details-action-button.secondary:hover {
+  background: #cbd5e1;
+}
+
+.details-action-button.danger:hover {
+  background: #f87171;
+}
+
+.details-action-button.primary:hover {
+  background: #1d4ed8;
+}
+
+.details-action-button.accent:hover {
+  background: #0f766e;
+}
+
+.details-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.details-subtitle {
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.bookmark-button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.bookmark-button:hover {
+  background: #e0eaff;
+}
+
+.bookmark-button.bookmarked {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: rgba(37, 99, 235, 0.5);
+}
+
+.bookmark-icon {
+  font-size: 1.1rem;
+}
+
+.details-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.details-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.details-row:last-child {
+  border-bottom: none;
+}
+
+.details-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.details-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.details-button {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 180ms ease;
+  min-height: 40px;
+}
+
+.details-button:hover {
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+.details-button-secondary {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.details-button-danger {
+  border-color: #fca5a5;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.details-button-danger:hover {
+  background: #fecaca;
+  border-color: #f87171;
+}
+
+.details-empty {
+  padding: 20px;
+  color: #475569;
+  line-height: 1.6;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.35);
+  padding: 20px;
+  z-index: 60;
+}
+
+.dialog-card {
+  width: min(540px, 100%);
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dialog-close {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.dialog-body {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 10px;
+}
+
+.dialog-field span {
+  font-weight: 700;
+  color: #334155;
+}
+
+.dialog-field input,
+.dialog-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  font-size: 1rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.dialog-error {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 24px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dialog-primary,
+.dialog-secondary {
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+
+.dialog-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.dialog-secondary {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.dialog-primary:hover {
+  background: #1d4ed8;
 }
 
 @media (max-width: 1024px) {
@@ -231,6 +883,7 @@
     grid-template-columns: 1fr;
   }
 }
+
 
 @media (max-width: 720px) {
   .home-nav {

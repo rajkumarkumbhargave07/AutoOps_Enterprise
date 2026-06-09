@@ -1,10 +1,13 @@
 package com.example.AutoOps.user;
 
-import jakarta.persistence.Table;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
@@ -12,9 +15,25 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String username;
     private String password;
     private String role;
+
+    @Column(name = "first_name", length = 100)
+    private String firstName;
+
+    @Column(name = "last_name", length = 100)
+    private String lastName;
+
+    @Column(name = "email", length = 255, nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "membership", length = 50)
+    private String membership = "FREE";
+
+    @Column(name = "timezone", length = 50)
+    private String timezone = "Asia/Kolkata";
 
     public User() {
     }
@@ -23,6 +42,25 @@ public class User {
         this.username = username;
         this.password = password;
         this.role = role;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void applyDefaults() {
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        }
+        if (membership == null || membership.isBlank()) {
+            membership = "FREE";
+        }
+        if (timezone == null || timezone.isBlank()) {
+            timezone = "Asia/Kolkata";
+        }
+        if (email == null || email.isBlank()) {
+            email = (username != null && !username.isBlank())
+                    ? username + "@autoops.local"
+                    : "unknown@autoops.local";
+        }
     }
 
     public Long getId() {
@@ -57,4 +95,43 @@ public class User {
         this.role = role;
     }
 
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getMembership() {
+        return membership;
+    }
+
+    public void setMembership(String membership) {
+        this.membership = membership;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
+    }
 }

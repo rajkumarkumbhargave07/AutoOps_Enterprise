@@ -31,9 +31,30 @@ public class UserService {
 
     public Optional<User> updateUser(Long id, User userUpdates) {
         return userRepository.findById(id).map(existing -> {
-            existing.setUsername(userUpdates.getUsername());
-            existing.setPassword(userUpdates.getPassword());
-            existing.setRole(userUpdates.getRole());
+            if (userUpdates.getUsername() != null) {
+                existing.setUsername(userUpdates.getUsername());
+            }
+            if (userUpdates.getPassword() != null) {
+                existing.setPassword(userUpdates.getPassword());
+            }
+            if (userUpdates.getRole() != null) {
+                existing.setRole(userUpdates.getRole());
+            }
+            if (userUpdates.getFirstName() != null) {
+                existing.setFirstName(userUpdates.getFirstName());
+            }
+            if (userUpdates.getLastName() != null) {
+                existing.setLastName(userUpdates.getLastName());
+            }
+            if (userUpdates.getEmail() != null) {
+                existing.setEmail(userUpdates.getEmail());
+            }
+            if (userUpdates.getMembership() != null) {
+                existing.setMembership(userUpdates.getMembership());
+            }
+            if (userUpdates.getTimezone() != null) {
+                existing.setTimezone(userUpdates.getTimezone());
+            }
             return userRepository.save(existing);
         });
     }

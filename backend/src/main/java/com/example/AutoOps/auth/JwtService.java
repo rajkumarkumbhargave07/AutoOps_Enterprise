@@ -21,8 +21,8 @@ public class JwtService {
 
     public JwtService(
             @Value("${jwt.secret:replace-this-secret-key-with-a-real-one-changeit}") String jwtSecret,
-            //@Value("${jwt.expiration-ms:86400000}") long jwtExpirationMs) {
-            @Value("${jwt.expiration-ms:120000}") long jwtExpirationMs) {
+            @Value("${jwt.expiration-ms:86400000}") long jwtExpirationMs) {
+            //@Value("${jwt.expiration-ms:120000}") long jwtExpirationMs) {
         byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
         this.jwtExpirationMs = jwtExpirationMs;
