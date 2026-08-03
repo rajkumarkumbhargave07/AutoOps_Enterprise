@@ -7,6 +7,8 @@ import type { EntityDto } from '../modules/home/topologyTypes'
 type ModulePageLayoutProps = {
   title: string
   children: ReactNode
+  graphViewEnabled?: boolean
+  onToggleGraphView?: () => void
 }
 
 const navIcons: Record<string, string> = {
@@ -30,7 +32,7 @@ const bottomRow = [
   { label: 'Settings', path: '/settings' },
 ]
 
-function ModulePageLayout({ title, children }: ModulePageLayoutProps) {
+function ModulePageLayout({ title, children, graphViewEnabled = false, onToggleGraphView }: ModulePageLayoutProps) {
   const navigate = useNavigate()
   const [expanded, setExpanded] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -172,10 +174,10 @@ function ModulePageLayout({ title, children }: ModulePageLayoutProps) {
         <div className="sub-left">
           <button
             type="button"
-            className="icon-button graph-toggle"
+            className={`icon-button graph-toggle${graphViewEnabled ? ' active' : ''}`}
             title="Toggle Topology Graph View"
             aria-label="Toggle Topology Graph View"
-            onClick={() => console.log('Toggle graph view')}
+            onClick={() => onToggleGraphView?.()}
           >
             📈
           </button>

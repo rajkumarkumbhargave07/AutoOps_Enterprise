@@ -39,6 +39,7 @@ public class AuthService implements UserDetailsService {
     public String authenticate(String username, String password) {
         UserDetails userDetails = loadUserByUsername(username);
         if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+        //if (password == userDetails.getPassword()) {
             throw new UsernameNotFoundException("Invalid username or password");
         }
         return jwtService.generateToken(userDetails);

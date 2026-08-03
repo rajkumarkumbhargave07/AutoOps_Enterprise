@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import axios from 'axios'
+import { useEffect, useState } from 'react'
 import ModulePageLayout from '../../components/ModulePageLayout'
 import './SettingsPage.css'
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api'
 
 const navItems = [
   { id: 'vault', title: 'Credential Vault', icon: '🔒' },
@@ -11,18 +14,91 @@ const navItems = [
   { id: 'about', title: 'About', icon: 'ℹ️' },
 ]
 
-const userDetails = {
-  username: 'autoops_user',
-  firstName: 'Raj',
-  lastName: 'Kumar',
-  email: 'raj.kumar@example.com',
-  roles: ['Admin', 'Operator'],
-  memberships: ['Core Team', 'Cloud Ops'],
+type UserProfile = {
+  username: string
+  firstName: string
+  lastName: string
+  email: string
+  roles: string[]
+  memberships: string[]
+  timezone: string
+}
+
+const initialUserDetails: UserProfile = {
+  username: '',
+  firstName: '',
+  lastName: '',
+  email: '',
+  roles: [],
+  memberships: [],
   timezone: 'Asia/Kolkata',
 }
 
 function SettingsPage() {
   const [selectedTab, setSelectedTab] = useState('vault')
+  const [userDetails, setUserDetails] = useState<UserProfile>(initialUserDetails)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    const storedUsername =
+      localStorage.getItem('loggedInUsername') ??
+      sessionStorage.getItem('loggedInUsername') ??
+      ''
+
+    if (!storedUsername) {
+      setUserDetails(initialUserDetails)
+      setLoading(false)
+      return
+    }
+
+    let ignore = false
+
+    const fetchUserProfile = async () => {
+      try {
+        setLoading(true)
+        setLoadError('')
+
+        const response = await axios.get(
+          `${API_BASE_URL}/users/search?username=${encodeURIComponent(storedUsername)}`
+        )
+
+        if (ignore) {
+          return
+        }
+
+        const user = response.data
+
+        setUserDetails({
+          username: user.username ?? storedUsername,
+          firstName: user.firstName ?? '',
+          lastName: user.lastName ?? '',
+          email: user.email ?? '',
+          roles: user.role ? [user.role] : ['USER'],
+          memberships: user.membership ? [user.membership] : ['FREE'],
+          timezone: user.timezone ?? 'Asia/Kolkata',
+        })
+      } catch (error) {
+        if (!ignore) {
+          if (axios.isAxiosError(error)) {
+            setLoadError(error.response?.data?.message ?? 'Unable to load your profile from the database.')
+          } else {
+            setLoadError('Unable to load your profile from the database.')
+          }
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchUserProfile()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   return (
     <ModulePageLayout title="Settings">
@@ -45,6 +121,11 @@ function SettingsPage() {
           <div className="settings-content">
             <section className="section-panel">
               <h2>User Details</h2>
+              {loading ? (
+                <p className="detail-value">Loading your profile from the database…</p>
+              ) : loadError ? (
+                <p className="detail-value" style={{ color: '#c2410c' }}>{loadError}</p>
+              ) : (
               <div className="user-details">
                 <div className="detail-item">
                   <span className="detail-key">Username</span>
@@ -83,6 +164,7 @@ function SettingsPage() {
                   </ul>
                 </div>
               </div>
+              )}
             </section>
 
             

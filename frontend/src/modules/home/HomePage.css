@@ -354,6 +354,88 @@
   color: #991b1b;
 }
 
+.graph-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  width: 100%;
+  height: calc(100vh - 140px);
+  min-height: 0;
+}
+
+.graph-shell:not(.graph-shell-with-details) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.graph-canvas-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background:
+    radial-gradient(circle at top, rgba(37, 99, 235, 0.08), transparent 18%),
+    linear-gradient(180deg, #f8fafc 0%, #eef6ff 100%);
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.graph-details-panel {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.graph-details-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  margin-bottom: 14px;
+}
+
+.graph-details-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.graph-details-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.graph-details-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.graph-details-row {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.graph-details-row span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #475569;
+}
+
+.graph-details-row strong {
+  font-size: 0.95rem;
+  color: #0f172a;
+  word-break: break-word;
+}
+
 .topology-panel-graph {
   min-height: 640px;
 }

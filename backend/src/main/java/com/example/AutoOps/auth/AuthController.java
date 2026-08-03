@@ -42,6 +42,6 @@ public class AuthController {
     public String getTest() {
         return new String("Hello World");
     }
-    
+
 }
 

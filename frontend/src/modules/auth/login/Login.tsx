@@ -49,6 +49,7 @@ function Login() {
 
       
       setAuthResponse(response.data)
+      localStorage.setItem('loggedInUsername', username.trim())
       setAuthMessage('Login successful.')
       setLoading(false)
       refreshCaptcha()

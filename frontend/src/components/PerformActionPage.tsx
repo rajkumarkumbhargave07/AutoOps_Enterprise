@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react'
+import axios from 'axios'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ModulePageLayout from './ModulePageLayout'
 import type { EntityNode } from '../modules/home/topologyTypes'
+import { entityTypeLabels } from '../modules/home/topologyTypes'
 import './PerformActionPage.css'
 
 type LocationState = {
   entity?: EntityNode
 }
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api'
 
 type ActionInput = {
   id: string
@@ -15,89 +19,29 @@ type ActionInput = {
   type: 'text' | 'number' | 'textarea'
 }
 
-type MockAction = {
+type ApiActionDefinition = {
   id: string
   name: string
   description: string
+  entityType?: string
+  capabilityName?: string
+  inputs: string[]
+}
+
+type ActionDefinition = {
+  id: string
+  name: string
+  description: string
+  entityType?: string
+  capabilityName?: string
   inputs: ActionInput[]
 }
 
-type MockExtension = {
+type ActionExtension = {
   id: string
   name: string
-  actions: MockAction[]
+  actions: ActionDefinition[]
 }
-
-const mockExtensions: MockExtension[] = [
-  {
-    id: 'ext-1',
-    name: 'System Utilities',
-    actions: [
-      {
-        id: 'restart-service',
-        name: 'Restart Service',
-        description: 'Restart a service on the selected entity.',
-        inputs: [
-          { id: 'serviceName', label: 'Service Name', placeholder: 'Enter service name', type: 'text' },
-          { id: 'reason', label: 'Reason', placeholder: 'Optional reason for restart', type: 'textarea' },
-        ],
-      },
-      {
-        id: 'clear-cache',
-        name: 'Clear Cache',
-        description: 'Clear cached resources and temporary files.',
-        inputs: [
-          { id: 'cacheType', label: 'Cache Type', placeholder: 'e.g. application, system', type: 'text' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ext-2',
-    name: 'Deployment Tools',
-    actions: [
-      {
-        id: 'deploy-package',
-        name: 'Deploy Package',
-        description: 'Deploy a package or artifact to the selected entity.',
-        inputs: [
-          { id: 'packageName', label: 'Package Name', placeholder: 'Enter package name', type: 'text' },
-          { id: 'version', label: 'Version', placeholder: 'Enter version', type: 'text' },
-        ],
-      },
-      {
-        id: 'rollback-deployment',
-        name: 'Rollback Deployment',
-        description: 'Rollback the last deployment operation for this entity.',
-        inputs: [
-          { id: 'targetVersion', label: 'Target Version', placeholder: 'Version to rollback to', type: 'text' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ext-3',
-    name: 'Maintenance',
-    actions: [
-      {
-        id: 'diagnose-health',
-        name: 'Diagnose Health',
-        description: 'Run a health check and diagnostics.',
-        inputs: [
-          { id: 'reportEmail', label: 'Report Email', placeholder: 'Email for summary report', type: 'text' },
-        ],
-      },
-      {
-        id: 'schedule-backup',
-        name: 'Schedule Backup',
-        description: 'Schedule a backup operation for the selected entity.',
-        inputs: [
-          { id: 'backupWindow', label: 'Backup Window', placeholder: 'e.g. 02:00-03:00', type: 'text' },
-        ],
-      },
-    ],
-  },
-]
 
 function PerformActionPage() {
   const location = useLocation()
@@ -108,27 +52,100 @@ function PerformActionPage() {
   const [expandedExtensionIds, setExpandedExtensionIds] = useState<string[]>([])
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
   const [formValues, setFormValues] = useState<Record<string, string>>({})
+  const [entityTypeOptions, setEntityTypeOptions] = useState<string[]>([])
+  const [selectedEntityType, setSelectedEntityType] = useState<string>(selectedEntity?.type ?? '')
+  const [extensions, setExtensions] = useState<ActionExtension[]>([])
+  const [loadingActions, setLoadingActions] = useState(false)
+
+  useEffect(() => {
+    const loadEntityTypes = async () => {
+      try {
+        const response = await axios.get<string[]>(`${API_BASE_URL}/capabilities/entity-types`)
+        setEntityTypeOptions(response.data ?? [])
+      } catch (error) {
+        console.error('Failed to load entity types from the database.', error)
+      }
+    }
+
+    loadEntityTypes()
+  }, [])
+
+  useEffect(() => {
+    if (selectedEntity?.type) {
+      setSelectedEntityType(selectedEntity.type)
+    }
+  }, [selectedEntity])
+
+  useEffect(() => {
+    const loadActions = async () => {
+      setLoadingActions(true)
+      try {
+        const response = await axios.get<ApiActionDefinition[]>(`${API_BASE_URL}/capabilities/actions`, {
+          params: selectedEntityType ? { entityType: selectedEntityType } : undefined,
+        })
+
+        const grouped = response.data.reduce<ActionExtension[]>((acc, action) => {
+          const groupName = action.capabilityName || 'Available Actions'
+          const existing = acc.find(item => item.name === groupName)
+
+          const mappedAction: ActionDefinition = {
+            id: action.id,
+            name: action.name,
+            description: action.description || 'Capability action from database.',
+            entityType: action.entityType,
+            capabilityName: action.capabilityName,
+            inputs: (action.inputs ?? []).map((inputName: string) => ({
+              id: inputName,
+              label: inputName.replace(/([A-Z])/g, ' $1').replace(/^./, char => char.toUpperCase()),
+              placeholder: `Enter ${inputName}`,
+              type: 'text',
+            })),
+          }
+
+          if (existing) {
+            existing.actions.push(mappedAction)
+          } else {
+            acc.push({ id: groupName, name: groupName, actions: [mappedAction] })
+          }
+
+          return acc
+        }, [])
+
+        setExtensions(grouped)
+      } catch (error) {
+        console.error('Failed to load actions from the database.', error)
+        setExtensions([])
+      } finally {
+        setLoadingActions(false)
+      }
+    }
+
+    loadActions()
+  }, [selectedEntityType])
 
   const filteredExtensions = useMemo(() => {
     if (!searchTerm.trim()) {
-      return mockExtensions
+      return extensions
     }
 
     const query = searchTerm.trim().toLowerCase()
-    return mockExtensions
+    return extensions
       .map(extension => ({
         ...extension,
-        actions: extension.actions.filter(action => action.name.toLowerCase().includes(query)),
+        actions: extension.actions.filter(action =>
+          action.name.toLowerCase().includes(query) ||
+          action.description.toLowerCase().includes(query)
+        ),
       }))
       .filter(extension => extension.actions.length > 0)
-  }, [searchTerm])
+  }, [extensions, searchTerm])
 
   const activeAction = useMemo(() => {
     if (!activeActionId) {
       return null
     }
 
-    for (const extension of mockExtensions) {
+    for (const extension of extensions) {
       const action = extension.actions.find(item => item.id === activeActionId)
       if (action) {
         return action
@@ -136,7 +153,7 @@ function PerformActionPage() {
     }
 
     return null
-  }, [activeActionId])
+  }, [activeActionId, extensions])
 
   const handleToggleExtension = (id: string) => {
     setExpandedExtensionIds(prev =>
@@ -144,7 +161,7 @@ function PerformActionPage() {
     )
   }
 
-  const handleSelectAction = (action: MockAction) => {
+  const handleSelectAction = (action: ActionDefinition) => {
     setActiveActionId(action.id)
     const initialValues: Record<string, string> = {}
     action.inputs.forEach(input => {
@@ -172,6 +189,38 @@ function PerformActionPage() {
 
   const actionDisplayName = selectedEntity ? (selectedEntity.caption || selectedEntity.name) : 'No entity selected'
 
+  const saveActionExecution = async (action: ActionDefinition) => {
+    const username = localStorage.getItem('loggedInUsername') || 'anonymous'
+    const payload = {
+      userId: 0,
+      username,
+      entityId: selectedEntity?.id ?? 0,
+      entityName: selectedEntity?.caption || selectedEntity?.name || 'Unknown entity',
+      actionId: action.id,
+      actionName: action.name,
+      actionType: selectedEntity?.type || 'UNKNOWN',
+      requestPayload: JSON.stringify(formValues),
+      responsePayload: JSON.stringify({ status: 'SUBMITTED', actionName: action.name }),
+      status: 'SUCCESS',
+      errorMessage: null,
+    }
+
+    try {
+      await axios.post(`${API_BASE_URL}/action-history/executions`, payload)
+      await axios.post(`${API_BASE_URL}/action-history/summary`, {
+        userId: 0,
+        username,
+        entityId: selectedEntity?.id ?? 0,
+        entityName: selectedEntity?.caption || selectedEntity?.name || 'Unknown entity',
+        actionName: action.name,
+        actionStatus: 'SUCCESS',
+        notes: 'Action submitted from Perform Action page.',
+      })
+    } catch (error) {
+      console.error('Failed to save action history to the database.', error)
+    }
+  }
+
   return (
     <ModulePageLayout title="Perform Action">
       <div className="perform-action-page">
@@ -180,6 +229,22 @@ function PerformActionPage() {
             <div className="entity-summary-card">
               <div className="entity-summary-label">Selected Entity</div>
               <div className="entity-summary-title">{actionDisplayName}</div>
+            </div>
+
+            <div className="action-search-box">
+              <label htmlFor="entityTypeSelect">Entity type</label>
+              <select
+                id="entityTypeSelect"
+                value={selectedEntityType}
+                onChange={e => setSelectedEntityType(e.target.value)}
+              >
+                <option value="">All available entity types</option>
+                {entityTypeOptions.map(entityType => (
+                  <option key={entityType} value={entityType}>
+                    {entityTypeLabels[entityType as keyof typeof entityTypeLabels] ?? entityType}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="action-search-box">
@@ -194,6 +259,12 @@ function PerformActionPage() {
             </div>
 
             <div className="extensions-list">
+              {loadingActions ? <div className="empty-state">Loading actions...</div> : null}
+
+              {!loadingActions && filteredExtensions.length === 0 && (
+                <div className="empty-state">No actions available for the selected entity type.</div>
+              )}
+
               {filteredExtensions.map(extension => (
                 <div key={extension.id} className="extension-card">
                   <button
@@ -249,6 +320,11 @@ function PerformActionPage() {
                   <div>
                     <h2>{activeAction.name}</h2>
                     <p>{activeAction.description}</p>
+                    {activeAction.entityType ? (
+                      <p className="action-entity-chip">
+                        Entity type: {entityTypeLabels[activeAction.entityType as keyof typeof entityTypeLabels] ?? activeAction.entityType}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -280,17 +356,19 @@ function PerformActionPage() {
                   <button
                     type="button"
                     className="action-button primary"
-                    onClick={() => {
+                    onClick={async () => {
                       if (!selectedEntity || !activeAction) {
                         return
                       }
+
+                      await saveActionExecution(activeAction)
 
                       navigate('/action-execution', {
                         state: {
                           entity: selectedEntity,
                           actionName: activeAction.name,
                           inputs: formValues,
-                          performedBy: 'System Operator',
+                          performedBy: localStorage.getItem('loggedInUsername') || 'System Operator',
                           source: 'Manual',
                           triggeredTimestamp: new Date().toISOString(),
                         },
