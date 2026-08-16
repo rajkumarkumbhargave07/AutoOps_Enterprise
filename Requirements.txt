@@ -111,8 +111,7 @@ enable options when click - Settings, about
 Create link for both
 
 
-=========================================================================================================
-
+==========================================================================
 
 Operations Screen 
 Shows rows containing action items
@@ -133,7 +132,7 @@ Data Privacy, Risk, and Compliance
 Supply Chain Analytics
 Other
 
-C:\Users\rajku\OneDrive\Projects\AutoOps\frontend\src\components
+Perform Action Page:
 Create perform action page
 left 30% - 
 Entity Caption 
@@ -159,10 +158,11 @@ Input of Action
 
 
 
-
-1.Bookmark should show the bookmarked entities 
-EntityCaption| EntityType
-2. Bookmark should add as stack. latest added first.
+Bookmark
+favourite icon should register entity as bookmarked
+Bookmark icon show the bookmarked entities 
+eg. EntityName| EntityType
+Bookmark should add as stack. latest added first.
 
 Action Execution:
 Every action (get hostname, get utilization, Create incident, Linux check mountpoint etc) goes through proxy server
