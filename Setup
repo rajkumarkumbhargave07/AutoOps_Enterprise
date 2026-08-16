@@ -1,0 +1,305 @@
+# AutoOps
+
+AutoOps is an intelligent IT Operations and Automation platform inspired by modern AIOps and automation products. The project aims to provide capabilities such as monitoring, automation, incident management, runbooks, self-healing workflows, and AI-powered operational assistance.
+
+---
+
+# Technology Stack
+
+## Frontend
+
+* React
+* TypeScript
+* Vite
+
+## Backend
+
+* Spring Boot
+* Spring Data JPA
+* Maven
+
+## Database
+
+* PostgreSQL
+
+---
+
+# Prerequisites
+
+Install the following software before starting development:
+
+| Software   | Version |
+| ---------- | ------- |
+| Java       | 21+     |
+| Maven      | 3.9+    |
+| Node.js    | 22+     |
+| PostgreSQL | 17+     |
+| Git        | Latest  |
+
+---
+
+# Project Structure
+
+```text
+AutoOps
+│
+├── frontend
+│   ├── src
+│   ├── public
+│   └── package.json
+│
+├── backend
+│   ├── src
+│   ├── pom.xml
+│   └── application.properties
+│
+└── README.md
+```
+
+---
+
+# Frontend Setup (React + Vite)
+
+## Create Frontend Project
+
+```bash
+npm create vite@latest frontend
+```
+
+Select:
+
+```text
+Framework: React
+Variant: TypeScript
+```
+
+Navigate to project:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start development server:
+
+```bash
+npm run dev
+```
+
+Application will be available at:
+
+```text
+http://localhost:5173
+```
+
+---
+
+# Backend Setup (Spring Boot)
+
+## Create Spring Boot Application
+
+Recommended Dependencies:
+
+* Spring Web
+* Spring Data JPA
+* PostgreSQL Driver
+* Spring Boot DevTools
+* Lombok
+
+Generate project from Spring Initializr.
+
+Project Details:
+
+```text
+Group: com.autoops
+Artifact: autoops
+Name: AutoOps
+Packaging: Jar
+Java: 21
+```
+
+Run application:
+
+```bash
+mvn spring-boot:run
+```
+
+Backend will be available at:
+
+```text
+http://localhost:8080
+```
+
+---
+
+# PostgreSQL Setup
+
+## Create Database
+
+Connect to PostgreSQL and execute:
+
+```sql
+CREATE DATABASE autoops;
+```
+
+---
+
+## Create Application User
+
+```sql
+CREATE USER autoops_user
+WITH PASSWORD 'AutoOps@123';
+```
+
+Grant privileges:
+
+```sql
+GRANT ALL PRIVILEGES
+ON DATABASE autoops
+TO autoops_user;
+```
+
+---
+
+# Spring Boot Database Configuration
+
+Configure:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/autoops
+spring.datasource.username=autoops_user
+spring.datasource.password=AutoOps@123
+
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+```
+
+---
+
+# Maven Dependencies
+
+Add PostgreSQL dependency:
+
+```xml
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
+```
+
+Add Spring Data JPA:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+```
+
+---
+
+# Running the Application
+
+## Start PostgreSQL
+
+Verify PostgreSQL service is running.
+
+---
+
+## Start Backend
+
+```bash
+cd backend
+
+mvn spring-boot:run
+```
+
+Verify:
+
+```text
+http://localhost:8080
+```
+
+---
+
+## Start Frontend
+
+```bash
+cd frontend
+
+npm run dev
+```
+
+Verify:
+
+```text
+http://localhost:5173
+```
+
+---
+
+# Development Roadmap
+
+## Phase 1
+
+* Login Page
+* User Management
+* Role Management
+* JWT Authentication
+
+## Phase 2
+
+* Capability Studio
+* Capability Versioning
+* Execution Engine
+
+## Phase 3
+
+* Runbooks
+* Scheduling
+* Audit Logging
+
+## Phase 4
+
+* Monitoring
+* Alert Management
+* Incident Management
+
+## Phase 5
+
+* AI Copilot
+* Root Cause Analysis
+* AI Runbook Generation
+* Self-Healing Recommendations
+
+---
+
+# Future Enhancements
+
+* Docker
+* Kubernetes
+* Redis
+* Kafka
+* Elasticsearch
+* pgvector
+* OpenAI/Gemini Integration
+* Multi-Tenant Architecture
+
+---
+
+# Author
+
+Raj Kumar Kumbhargave
+
+AutoOps - Intelligent IT Operations & Automation Platform
