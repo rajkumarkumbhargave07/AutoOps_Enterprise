@@ -122,6 +122,7 @@ function HomePage() {
           caption: 'Default topology group',
           type: 'GROUP',
           childrenIds: [],
+          attributes: {},
         })
         entities = await getEntities()
       }
@@ -238,7 +239,7 @@ function HomePage() {
     setDialog(null)
   }
 
-  const handleSave = async (data: { name: string; caption: string; type: EntityType }) => {
+  const handleSave = async (data: { name: string; caption: string; type: EntityType; attributes: Record<string, string> }) => {
     if (!dialog) {
       return
     }
@@ -260,6 +261,7 @@ function HomePage() {
           caption: data.caption,
           type: data.type,
           childrenIds: dialog.entity.children.map(child => child.id),
+          attributes: data.attributes,
         })
       }
 
@@ -552,6 +554,12 @@ function HomePage() {
                     {graphSelectedEntity.children.length} item{graphSelectedEntity.children.length !== 1 ? 's' : ''}
                   </strong>
                 </div>
+                {Object.entries(graphSelectedEntity.attributes ?? {}).map(([key, value]) => (
+                  <div className="graph-details-row" key={key}>
+                    <span>{key}</span>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
               </div>
 
               <div className={`details-action-toolbar details-action-toolbar-${detailsActionMode}`}>
@@ -776,6 +784,12 @@ function HomePage() {
                           <span className="details-label">Children</span>
                           <span className="details-value">{selectedEntity.children.length} item{selectedEntity.children.length !== 1 ? 's' : ''}</span>
                         </div>
+                        {Object.entries(selectedEntity.attributes ?? {}).map(([key, value]) => (
+                          <div className="details-row" key={key}>
+                            <span className="details-label">{key}</span>
+                            <span className="details-value">{value}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
 
@@ -820,6 +834,7 @@ function HomePage() {
             initialName={dialog?.entity?.name}
             initialCaption={dialog?.entity?.caption}
             initialType={dialog?.entity?.type}
+            initialAttributes={dialog?.entity?.attributes}
             allowedTypes={dialog?.allowedTypes ?? []}
             onClose={closeDialog}
             onSave={handleSave}

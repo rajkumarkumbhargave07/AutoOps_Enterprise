@@ -30,6 +30,7 @@ const normalizeEntity = (entity: EntityDto): EntityDto => ({
   ...entity,
   caption: entity.caption ?? '',
   childrenIds: entity.childrenIds ?? [],
+  attributes: entity.attributes ?? {},
 })
 
 export const getEntities = async (): Promise<EntityDto[]> => {
@@ -64,6 +65,7 @@ export const createChildEntity = async (
     caption: parent.caption,
     type: parent.type,
     childrenIds: [...(parent.childrenIds ?? []), child.id],
+    attributes: parent.attributes ?? {},
   })
   return { child, parent: updatedParent }
 }
@@ -78,6 +80,7 @@ export const deleteEntityAndCleanup = async (id: number): Promise<void> => {
         caption: parent.caption,
         type: parent.type,
         childrenIds: parent.childrenIds.filter(childId => childId !== id),
+        attributes: parent.attributes ?? {},
       })
     )
 

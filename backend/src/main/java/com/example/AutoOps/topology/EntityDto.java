@@ -1,6 +1,7 @@
 package com.example.AutoOps.topology;
 
 import java.util.List;
+import java.util.Map;
 import com.example.AutoOps.neo4j.EntityType;
 
 public record EntityDto(
@@ -8,5 +9,6 @@ public record EntityDto(
         String name,
         String caption,
         EntityType type,
-        List<Long> childrenIds) {
+        List<Long> childrenIds,
+        Map<String, String> attributes) {
 }

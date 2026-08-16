@@ -12,7 +12,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 18px 24px;
+  padding: 5px 5px;
   gap: 16px;
   background: #1d4ed8;
   transition: padding 0.3s ease, background 0.3s ease;
@@ -919,9 +919,22 @@
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
   font-size: 1rem;
   color: #0f172a;
   outline: none;
+  caret-color: #0f172a;
+}
+
+.dialog-field input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.dialog-field input:focus,
+.dialog-field select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 
 .dialog-error {

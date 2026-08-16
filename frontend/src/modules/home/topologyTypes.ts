@@ -19,6 +19,7 @@ export type EntityDto = {
   caption: string
   type: EntityType
   childrenIds: number[]
+  attributes: Record<string, string>
 }
 
 export type EntityRequest = {
@@ -26,6 +27,7 @@ export type EntityRequest = {
   caption: string
   type: EntityType
   childrenIds: number[]
+  attributes: Record<string, string>
 }
 
 export type EntityNode = EntityDto & {
@@ -97,6 +99,23 @@ export function buildEntityTree(entities: EntityDto[]): EntityNode[] {
 }
 
 export const allEntityTypes = Object.keys(entityTypeLabels) as EntityType[]
+
+export type EntityAttributeDefinition = {
+  key: string
+  label: string
+  placeholder?: string
+}
+
+export const entityAttributeDefinitions: Partial<Record<EntityType, EntityAttributeDefinition[]>> = {
+  WINDOWS: [
+    { key: 'fqdn', label: 'FQDN', placeholder: 'server01.company.com' },
+    { key: 'ipAddress', label: 'IP Address', placeholder: '10.10.1.25' },
+  ],
+  LINUX: [
+    { key: 'fqdn', label: 'FQDN', placeholder: 'server01.company.com' },
+    { key: 'ipAddress', label: 'IP Address', placeholder: '10.10.1.25' },
+  ],
+}
 
 export function getAvailableChildTypes(parentType: EntityType): EntityType[] {
   return childEntityOptions[parentType] ?? []

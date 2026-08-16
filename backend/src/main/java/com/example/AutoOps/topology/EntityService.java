@@ -1,6 +1,8 @@
 package com.example.AutoOps.topology;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ public class EntityService {
         System.out.println("========== recieved to create ==========");
         
         EntityNode node = new EntityNode(request.getName(), request.getCaption(), request.getType());
+        node.setAttributes(normalizeAttributes(request.getAttributes()));
         if (request.getChildrenIds() != null) {
             System.out.println("========== children ids: " + request.getChildrenIds() + " ==========");
             request.getChildrenIds().stream()
@@ -47,6 +50,7 @@ public class EntityService {
         existing.setName(request.getName());
         existing.setCaption(request.getCaption());
         existing.setType(request.getType());
+        existing.setAttributes(normalizeAttributes(request.getAttributes()));
         existing.getChildren().clear();
         if (request.getChildrenIds() != null) {
             request.getChildrenIds().stream()
@@ -67,10 +71,30 @@ public class EntityService {
         return entityRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(id));
     }
 
+    private Map<String, String> normalizeAttributes(Map<String, String> attributes) {
+        if (attributes == null || attributes.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        Map<String, String> normalized = new HashMap<>();
+        attributes.forEach((key, value) -> {
+            if (key != null && !key.isBlank() && value != null && !value.isBlank()) {
+                normalized.put(key.trim(), value.trim());
+            }
+        });
+        return normalized;
+    }
+
     private EntityDto toDto(EntityNode entity) {
         List<Long> childrenIds = entity.getChildren().stream()
                 .map(EntityNode::getId)
                 .collect(Collectors.toList());
-        return new EntityDto(entity.getId(), entity.getName(), entity.getCaption(), entity.getType(), childrenIds);
+        return new EntityDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getCaption(),
+                entity.getType(),
+                childrenIds,
+                entity.getAttributes());
     }
 }

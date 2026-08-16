@@ -46,8 +46,14 @@ function SettingsPage() {
       sessionStorage.getItem('loggedInUsername') ??
       ''
 
-    if (!storedUsername) {
-      setUserDetails(initialUserDetails)
+    const normalizedUsername = storedUsername.trim()
+
+    if (!normalizedUsername) {
+      setUserDetails({
+        ...initialUserDetails,
+        username: 'Not signed in',
+      })
+      setLoadError('No active user session was found. Please log in again.')
       setLoading(false)
       return
     }
@@ -60,27 +66,33 @@ function SettingsPage() {
         setLoadError('')
 
         const response = await axios.get(
-          `${API_BASE_URL}/users/search?username=${encodeURIComponent(storedUsername)}`
+          `${API_BASE_URL}/users/search?username=${encodeURIComponent(normalizedUsername)}`
         )
 
         if (ignore) {
           return
         }
 
-        const user = response.data
+        const user = response.data ?? {}
 
         setUserDetails({
-          username: user.username ?? storedUsername,
+          username: user.username ?? normalizedUsername,
           firstName: user.firstName ?? '',
           lastName: user.lastName ?? '',
           email: user.email ?? '',
-          roles: user.role ? [user.role] : ['USER'],
-          memberships: user.membership ? [user.membership] : ['FREE'],
+          roles: Array.isArray(user.roles) ? user.roles : user.role ? [user.role] : ['USER'],
+          memberships: Array.isArray(user.memberships) ? user.memberships : user.membership ? [user.membership] : ['FREE'],
           timezone: user.timezone ?? 'Asia/Kolkata',
         })
       } catch (error) {
         if (!ignore) {
-          if (axios.isAxiosError(error)) {
+          if (axios.isAxiosError(error) && error.response?.status === 404) {
+            setUserDetails({
+              ...initialUserDetails,
+              username: normalizedUsername,
+            })
+            setLoadError('No profile was found for this signed-in user. Please log in again or create the user record.')
+          } else if (axios.isAxiosError(error)) {
             setLoadError(error.response?.data?.message ?? 'Unable to load your profile from the database.')
           } else {
             setLoadError('Unable to load your profile from the database.')
